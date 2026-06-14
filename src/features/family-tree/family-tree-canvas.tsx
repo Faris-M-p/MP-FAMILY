@@ -5,6 +5,8 @@ import {
   Background,
   Controls,
   MiniMap,
+  type Edge,
+  type Node,
   type ReactFlowInstance,
   ReactFlow,
   ReactFlowProvider,
@@ -18,8 +20,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useTreeStore } from "@/store/treeStore";
 import { FamilyNode } from "./family-node";
+import { TreeNodeData } from "@/types";
 
-const initialNodes = [
+const initialNodes: Node<TreeNodeData>[] = [
   { id: "m1", type: "familyNode", position: { x: 300, y: 0 }, data: { memberId: "m1", generation: 1, isRoot: true } },
   { id: "m2", type: "familyNode", position: { x: 580, y: 0 }, data: { memberId: "m2", generation: 1, isRoot: true } },
   { id: "m3", type: "familyNode", position: { x: 120, y: 220 }, data: { memberId: "m3", generation: 2 } },
@@ -34,7 +37,7 @@ const initialNodes = [
   { id: "m12", type: "familyNode", position: { x: 1360, y: 460 }, data: { memberId: "m12", generation: 3 } },
 ];
 
-const initialEdges = [
+const initialEdges: Edge[] = [
   { id: "e-m1-m2", source: "m1", target: "m2", animated: false, style: { stroke: "#1d4ed8", strokeWidth: 3 } },
   { id: "e-m3-m4", source: "m3", target: "m4", style: { stroke: "#1d4ed8", strokeWidth: 3 } },
   { id: "e-m5-m6", source: "m5", target: "m6", style: { stroke: "#1d4ed8", strokeWidth: 3 } },
@@ -59,9 +62,8 @@ function FamilyTreeInner() {
 
   const filteredNodes = useMemo(() => {
     if (!search) return nodes;
-    return nodes.filter((node) =>
-      String(node.data.memberId).toLowerCase().includes(search.toLowerCase())
-    );
+    const query = search.toLowerCase();
+    return nodes.filter((node) => String(node.data?.memberId ?? "").toLowerCase().includes(query));
   }, [nodes, search]);
 
   return (

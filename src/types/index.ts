@@ -32,7 +32,10 @@ export interface TreeNodeData {
   memberId: string;
   generation: number;
   isRoot?: boolean;
+  onAction?: (action: MemberAction, memberId: string) => void;
 }
+
+export type MemberAction = "add" | "edit" | "delete" | "view";
 
 export interface TreeNode {
   id: string;

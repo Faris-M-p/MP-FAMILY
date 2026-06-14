@@ -4,7 +4,6 @@ import { memo } from "react";
 import Image from "next/image";
 import { Handle, Position, NodeProps } from "@xyflow/react";
 import { MoreHorizontal } from "lucide-react";
-import { mockMembers } from "@/mock-data/members";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -14,12 +13,29 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TreeNodeData } from "@/types";
 import { Button } from "@/components/ui/button";
+import { useMemberStore } from "@/store/memberStore";
 
 const getGenderBadge = (gender: "male" | "female") => (gender === "male" ? "default" : "pink");
 
-function FamilyNodeComponent({ data }: NodeProps<{ data: TreeNodeData }>) {
-  const member = mockMembers.find((item) => item.id === data.data.memberId);
-  if (!member) return null;
+function FamilyNodeComponent({ data }: NodeProps<TreeNodeData>) {
+  const members = useMemberStore((state) => state.members);
+
+  if (!data?.memberId) {
+    return (
+      <div className="w-52 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        Invalid node data
+      </div>
+    );
+  }
+
+  const member = members.find((item) => item.id === data.memberId);
+  if (!member) {
+    return (
+      <div className="w-52 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+        Member not found: {data.memberId}
+      </div>
+    );
+  }
 
   return (
     <div className="w-52 rounded-xl border border-slate-200 bg-white p-3 shadow-md">
@@ -45,16 +61,16 @@ function FamilyNodeComponent({ data }: NodeProps<{ data: TreeNodeData }>) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>Add Member</DropdownMenuItem>
-            <DropdownMenuItem>Edit Member</DropdownMenuItem>
-            <DropdownMenuItem>Delete Member</DropdownMenuItem>
-            <DropdownMenuItem>View Profile</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => data.onAction?.("add", member.id)}>Add Member</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => data.onAction?.("edit", member.id)}>Edit Member</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => data.onAction?.("delete", member.id)}>Delete Member</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => data.onAction?.("view", member.id)}>View Profile</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
       <div className="mt-3 flex flex-wrap gap-1">
-        <Badge variant={data.data.isRoot ? "gold" : getGenderBadge(member.gender)}>
-          {data.data.isRoot ? "Root" : member.gender}
+        <Badge variant={data.isRoot ? "gold" : getGenderBadge(member.gender)}>
+          {data.isRoot ? "Root" : member.gender}
         </Badge>
         <Badge variant={member.livingStatus === "living" ? "success" : "secondary"}>
           {member.livingStatus}
